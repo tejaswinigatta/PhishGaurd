@@ -1,0 +1,58 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}Gamification | PhishGuard{% endblock %}
+
+{% block content %}
+
+<h1>Gamification</h1>
+<p>Track your cybersecurity learning achievements.</p>
+
+<div class="module-card">
+
+    <h2>Total Points</h2>
+
+    <div class="risk-score">{{ points }}</div>
+
+    <p>Your points are earned through lessons, quizzes and scans.</p>
+
+</div>
+
+<div class="module-card">
+
+    <h2>Your Progress</h2>
+
+    <p>Lessons completed: {{ lessons_completed }}</p>
+    <p>Quiz attempts: {{ quiz_attempts }}</p>
+    <p>Correct quiz answers: {{ quiz_score }}</p>
+    <p>Total scans completed: {{ scan_count }}</p>
+
+</div>
+
+<div class="module-card">
+
+    <h2>Achievement Badges</h2>
+
+    {% if badges %}
+
+        {% for badge in badges %}
+
+            <div class="lesson-card">
+                🏆 {{ badge }}
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No badges earned yet. Complete a lesson or quiz to begin!</p>
+
+    {% endif %}
+
+</div>
+
+<a href="{{ url_for('learning_center') }}" class="module-btn">
+    Continue Learning
+</a>
+
+{% endblock %}

@@ -1,0 +1,516 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}Email Analyzer | PhishGuard{% endblock %}
+
+{% block content %}
+
+<style>
+    .email-page {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+    }
+
+    /* PAGE HEADER */
+
+    .email-header {
+        margin-bottom: 28px;
+    }
+
+    .email-header h1 {
+        font-size: 30px;
+        margin: 0 0 10px;
+        color: #f2f7ff;
+    }
+
+    .email-header p {
+        color: #91a5bf;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    /* SCANNER CARD */
+
+    .email-scanner-card {
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 25px;
+    }
+
+    .email-card-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .email-card-icon {
+        width: 43px;
+        height: 43px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #12334c;
+        font-size: 21px;
+    }
+
+    .email-card-heading h2 {
+        margin: 0;
+        font-size: 19px;
+        color: #eaf3ff;
+    }
+
+    .email-hint {
+        color: #91a5bf;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    /* EMAIL INPUT */
+
+    .email-input-label {
+        display: block;
+        margin: 18px 0 8px;
+        color: #dce8f7;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .email-textarea {
+        width: 100%;
+        min-height: 220px;
+        padding: 16px;
+        resize: vertical;
+        background: #091426;
+        color: #eaf1fb;
+        border: 1px solid #2a405b;
+        border-radius: 9px;
+        outline: none;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.7;
+        box-sizing: border-box;
+    }
+
+    .email-textarea:focus {
+        border-color: #35c8ff;
+        box-shadow: 0 0 0 3px rgba(53, 200, 255, 0.10);
+    }
+
+    .email-textarea::placeholder {
+        color: #71869e;
+    }
+
+    /* SUBMIT BUTTON */
+
+    .email-submit {
+        margin-top: 18px;
+        padding: 13px 25px;
+        background: linear-gradient(110deg, #159bd0, #23b7da);
+        border: none;
+        border-radius: 8px;
+        color: #061421;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .email-submit:hover {
+        background: #43cbea;
+        transform: translateY(-2px);
+    }
+
+    /* RESULT CARD */
+
+    .email-result {
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 14px;
+        padding: 28px;
+        margin-top: 28px;
+    }
+
+    .result-heading {
+        margin: 0 0 22px;
+        font-size: 21px;
+        color: #eaf3ff;
+    }
+
+    /* RISK OVERVIEW */
+
+    .risk-overview {
+        display: grid;
+        grid-template-columns: 180px 1fr;
+        gap: 25px;
+        align-items: center;
+        padding: 22px;
+        background: #091426;
+        border: 1px solid #24364d;
+        border-radius: 12px;
+    }
+
+    .risk-number {
+        font-size: 36px;
+        font-weight: 800;
+        color: #43c6e7;
+    }
+
+    .risk-number small {
+        font-size: 15px;
+        color: #91a5bf;
+    }
+
+    .risk-label {
+        color: #91a5bf;
+        font-size: 12px;
+        margin-bottom: 8px;
+    }
+
+    /* PROGRESS BAR */
+
+    .risk-track {
+        width: 100%;
+        margin: 14px 0;
+    }
+
+    .risk-progress {
+        display: block;
+        width: 100%;
+        height: 11px;
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        appearance: none;
+        -webkit-appearance: none;
+        background: #26364b;
+    }
+
+    .risk-progress::-webkit-progress-bar {
+        background: #26364b;
+        border-radius: 20px;
+    }
+
+    .risk-progress.high::-webkit-progress-value {
+        background: #ff6474;
+    }
+
+    .risk-progress.medium::-webkit-progress-value {
+        background: #f5bd4f;
+    }
+
+    .risk-progress.low::-webkit-progress-value {
+        background: #20c997;
+    }
+
+    .risk-progress.high::-moz-progress-bar {
+        background: #ff6474;
+    }
+
+    .risk-progress.medium::-moz-progress-bar {
+        background: #f5bd4f;
+    }
+
+    .risk-progress.low::-moz-progress-bar {
+        background: #20c997;
+    }
+
+    /* RISK STATUS */
+
+    .risk-status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .risk-status.high {
+        background: #421f2b;
+        color: #ff8585;
+    }
+
+    .risk-status.medium {
+        background: #40351b;
+        color: #ffd16a;
+    }
+
+    .risk-status.low {
+        background: #12382f;
+        color: #42d6a4;
+    }
+
+    /* FINDINGS */
+
+    .findings-heading {
+        margin: 28px 0 15px;
+        font-size: 17px;
+        color: #eaf3ff;
+    }
+
+    .finding-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .finding-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        background: #0b192b;
+        border: 1px solid #24364d;
+        border-radius: 9px;
+        color: #cbd9e9;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .finding-icon {
+        color: #f5bd4f;
+        font-size: 17px;
+    }
+
+    .no-findings {
+        padding: 16px;
+        background: #12382f;
+        color: #86efac;
+        border-radius: 9px;
+        font-size: 13px;
+    }
+
+    /* DISCLAIMER */
+
+    .email-disclaimer {
+        margin-top: 22px;
+        padding: 14px;
+        background: #0b192b;
+        border-left: 3px solid #23b7da;
+        border-radius: 6px;
+        color: #91a5bf;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 650px) {
+        .email-scanner-card,
+        .email-result {
+            padding: 19px;
+        }
+
+        .risk-overview {
+            grid-template-columns: 1fr;
+        }
+
+        .email-header h1 {
+            font-size: 25px;
+        }
+
+        .email-submit {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<div class="email-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="email-header">
+
+        <h1>✉ Email Analyzer</h1>
+
+        <p>
+            Analyze suspicious email messages and identify
+            common phishing warning signs.
+        </p>
+
+    </div>
+
+
+    <!-- EMAIL SCANNER -->
+
+    <div class="email-scanner-card">
+
+        <div class="email-card-heading">
+
+            <div class="email-card-icon">✉</div>
+
+            <h2>Email Content Scanner</h2>
+
+        </div>
+
+        <p class="email-hint">
+            Paste the complete email content below to check
+            for suspicious language, sensitive information
+            requests and potentially unsafe links.
+        </p>
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <label
+                class="email-input-label"
+                for="email_text"
+            >
+                Email Content
+            </label>
+
+            <textarea
+                id="email_text"
+                name="email_text"
+                class="email-textarea"
+                placeholder="Paste your email subject and message here..."
+                required
+            >{{ email_text | default('') }}</textarea>
+
+            <button
+                class="email-submit"
+                type="submit"
+            >
+                Analyze Email →
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- ANALYSIS RESULTS -->
+
+    {% if result %}
+
+        {% set score = result.score | int %}
+
+        {% if result.status == "High Risk" %}
+            {% set risk_class = "high" %}
+        {% elif result.status == "Suspicious" %}
+            {% set risk_class = "medium" %}
+        {% else %}
+            {% set risk_class = "low" %}
+        {% endif %}
+
+
+        <div class="email-result">
+
+            <h2 class="result-heading">
+                Analysis Results
+            </h2>
+
+
+            <!-- RISK OVERVIEW -->
+
+            <div class="risk-overview">
+
+                <div>
+
+                    <div class="risk-label">
+                        RISK SCORE
+                    </div>
+
+                    <div class="risk-number">
+                        {{ score }}<small>/100</small>
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <div class="risk-label">
+                        DETECTED RISK LEVEL
+                    </div>
+
+                    <span class="risk-status {{ risk_class }}">
+                        {{ result.status }}
+                    </span>
+
+                    <div class="risk-track">
+
+                        <progress
+                            class="risk-progress {{ risk_class }}"
+                            value="{{ score }}"
+                            max="100"
+                        ></progress>
+
+                    </div>
+
+                    <div class="risk-label">
+                        Score based on detected warning signs
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- DETECTED FINDINGS -->
+
+            <h3 class="findings-heading">
+                ⚠ Detected Warning Signs
+            </h3>
+
+            {% if result.findings %}
+
+                <div class="finding-list">
+
+                    {% for finding in result.findings %}
+
+                        <div class="finding-item">
+
+                            <span class="finding-icon">
+                                ⚠
+                            </span>
+
+                            <span>
+                                {{ finding }}
+                            </span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="no-findings">
+                    No warning signs were returned by the analyzer.
+                </div>
+
+            {% endif %}
+
+
+            <!-- DISCLAIMER -->
+
+            <div class="email-disclaimer">
+
+                <strong>Important:</strong>
+
+                This analyzer uses keyword-based checks.
+                It does not verify sender identity, inspect
+                attachments, or confirm whether a link is malicious.
+                A low score does not guarantee that an email is safe.
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

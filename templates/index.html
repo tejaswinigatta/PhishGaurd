@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Welcome | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/welcome.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+        <a href="{{ url_for('index') }}" class="brand">
+            PHISH<span>GUARD</span>
+        </a>
+
+    </header>
+
+    <!-- MAIN HERO SECTION -->
+    <main class="hero">
+
+        <!-- LEFT CONTENT -->
+        <section class="hero-content">
+
+            <p class="hero-label">
+                <span class="status-dot"></span>
+                YOUR DIGITAL SECURITY PARTNER
+            </p>
+
+            <h1>
+                Stay Safe.<br>
+                Stay <span>Protected.</span>
+            </h1>
+
+            <p class="hero-description">
+                Protect yourself from online phishing threats with
+                intelligent security analysis. Detect suspicious URLs,
+                analyze emails, and understand potential cyber threats
+                with AI-powered insights.
+            </p>
+
+            <!-- FEATURES -->
+            <div class="hero-features">
+
+                <div class="feature">
+                    <span class="feature-icon">⌁</span>
+                    <span>URL Analysis</span>
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">✉</span>
+                    <span>Email Detection</span>
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">✧</span>
+                    <span>AI-Powered Insights</span>
+                </div>
+
+            </div>
+
+            <!-- GET STARTED BUTTON -->
+            <a href="{{ url_for('login') }}" class="btn-primary">
+                Get Started
+                <span class="arrow">→</span>
+            </a>
+
+            <!-- FOOTNOTE -->
+            <p class="hero-note">
+                Your security begins with awareness.
+            </p>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

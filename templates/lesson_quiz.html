@@ -1,0 +1,346 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}{{ lesson.title }} Quiz | PhishGuard{% endblock %}
+
+{% block content %}
+
+<style>
+    .quiz-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .quiz-header {
+        padding: 28px;
+        background: linear-gradient(135deg, #10243c, #102f49);
+        border: 1px solid #244766;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .quiz-header .eyebrow {
+        color: #35c8ff;
+        font-size: 12px;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .quiz-header h1 {
+        margin: 12px 0;
+        color: #ffffff;
+    }
+
+    .quiz-header p {
+        color: #a9bed5;
+    }
+
+    .question-card {
+        background: #101d30;
+        border: 1px solid #203650;
+        border-radius: 13px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .question-card h3 {
+        color: #ffffff;
+        font-size: 17px;
+        line-height: 1.6;
+    }
+
+    .question-number {
+        color: #35c8ff;
+        font-size: 13px;
+        font-weight: bold;
+    }
+
+    .option-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 13px;
+        margin-top: 10px;
+        background: #0a1729;
+        border: 1px solid #263e59;
+        border-radius: 9px;
+        cursor: pointer;
+        color: #c5d3e3;
+        transition: 0.2s;
+    }
+
+    .option-label:hover {
+        border-color: #35c8ff;
+        background: #122a40;
+    }
+
+    .option-label input[type="radio"] {
+        width: auto;
+        margin: 0;
+        accent-color: #35c8ff;
+        flex-shrink: 0;
+    }
+
+    .quiz-submit {
+        padding: 14px 28px;
+        background: #23b7da;
+        color: #061421;
+        border: none;
+        border-radius: 8px;
+        font-weight: bold;
+        font-size: 15px;
+        cursor: pointer;
+        margin-top: 15px;
+    }
+
+    .quiz-submit:hover {
+        background: #43cbea;
+    }
+
+    .quiz-result {
+        padding: 25px;
+        border-radius: 13px;
+        margin-bottom: 25px;
+        background: #10243c;
+        border: 1px solid #244766;
+    }
+
+    .quiz-result h2 {
+        color: #ffffff;
+    }
+
+    .quiz-result .score {
+        font-size: 35px;
+        font-weight: bold;
+        color: #35c8ff;
+    }
+
+    .answer-explanation {
+        padding: 20px;
+        background: #101d30;
+        border: 1px solid #263e59;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .answer-explanation h3 {
+        color: #ffffff;
+    }
+
+    .correct-answer {
+        color: #65e6b5 !important;
+    }
+
+    .wrong-answer {
+        color: #ff9292 !important;
+    }
+
+    .explanation-text {
+        color: #b7c9dd !important;
+        line-height: 1.8;
+    }
+
+    .quiz-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .quiz-link {
+        display: inline-block;
+        padding: 13px 22px;
+        background: #23b7da;
+        color: #061421;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    .quiz-link.secondary {
+        background: #1b3048;
+        color: #dceaff;
+        border: 1px solid #36516f;
+    }
+</style>
+
+<div class="quiz-page">
+
+    <div class="quiz-header">
+
+        <div class="eyebrow">
+            MODULE {{ lesson.id }} · KNOWLEDGE CHECK
+        </div>
+
+        <h1>{{ lesson.title }} - Quiz</h1>
+
+        <p>
+            Answer all five questions to test your understanding.
+            You need at least 4 correct answers to pass.
+        </p>
+
+    </div>
+
+    {% if score is not none %}
+
+        <div class="quiz-result">
+
+            {% if passed %}
+
+                <h2>✓ Congratulations! You Passed</h2>
+
+                <p>
+                    You successfully completed this module.
+                    The next module is now unlocked.
+                </p>
+
+            {% else %}
+
+                <h2>Keep Learning! Try Again</h2>
+
+                <p>
+                    You have not reached the passing score yet.
+                    Review the explanations and retry this quiz.
+                </p>
+
+            {% endif %}
+
+            <div class="score">
+                {{ score }}/{{ questions|length }}
+            </div>
+
+            <p>
+                Your score:
+                {{ ((score / questions|length) * 100)|round|int }}%
+            </p>
+
+        </div>
+
+        <h2>Answer Review</h2>
+
+        {% for item in explanations %}
+
+            <div class="answer-explanation">
+
+                <h3>
+                    Question {{ loop.index }}:
+                    {{ item.question }}
+                </h3>
+
+                {% if item.is_correct %}
+
+                    <p class="correct-answer">
+                        ✓ Your answer: {{ item.selected }}
+                    </p>
+
+                {% else %}
+
+                    <p class="wrong-answer">
+                        ✗ Your answer: {{ item.selected }}
+                    </p>
+
+                    <p class="correct-answer">
+                        Correct answer: {{ item.correct }}
+                    </p>
+
+                {% endif %}
+
+                <p class="explanation-text">
+                    <strong>Explanation:</strong>
+                    {{ item.explanation }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="quiz-actions">
+
+            {% if passed %}
+
+                {% if lesson.id < 30 %}
+
+                    <a class="quiz-link"
+                       href="{{ url_for('lesson_detail', lesson_id=lesson.id + 1) }}">
+                        Go to Next Module →
+                    </a>
+
+                {% else %}
+
+                    <a class="quiz-link"
+                       href="{{ url_for('learning_center') }}">
+                        View Learning Center
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                <a class="quiz-link"
+                   href="{{ url_for('lesson_quiz', lesson_id=lesson.id) }}">
+                    Retry Quiz
+                </a>
+
+            {% endif %}
+
+            <a class="quiz-link secondary"
+               href="{{ url_for('learning_center') }}">
+                Back to Learning Center
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <form method="POST">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            {% for question in questions %}
+
+                {% set question_index = loop.index0 %}
+
+                <div class="question-card">
+
+                    <div class="question-number">
+                        QUESTION {{ loop.index }} OF {{ questions|length }}
+                    </div>
+
+                    <h3>{{ question.question }}</h3>
+
+                    {% for option in question.options %}
+
+                        <label class="option-label">
+
+                            <input
+                                type="radio"
+                                name="q{{ question_index }}"
+                                value="{{ loop.index0 }}"
+                                required
+                            >
+
+                            <span>{{ option }}</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="quiz-submit">
+                Submit Answers →
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

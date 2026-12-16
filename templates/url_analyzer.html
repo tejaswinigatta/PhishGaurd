@@ -1,0 +1,51 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}URL Analyzer | PhishGuard{% endblock %}
+
+{% block content %}
+
+<h1>URL Analyzer</h1>
+<p>Analyze a website address for common suspicious patterns.</p>
+
+<div class="module-card">
+    <h2>Website Security Scanner</h2>
+    <p>Enter a URL to check its characteristics.</p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input type="text" name="url"
+               placeholder="https://example.com" required>
+
+        <button class="module-btn" type="submit">
+            Analyze URL
+        </button>
+    </form>
+</div>
+
+{% if result %}
+<div class="module-result">
+    <h2>Analysis Result</h2>
+
+    <p>Risk Score</p>
+    <div class="risk-score">{{ result.score }}/100</div>
+
+    <h3>Status: {{ result.status }}</h3>
+
+    <h3>Findings</h3>
+    <ul>
+        {% for finding in result.findings %}
+            <li>{{ finding }}</li>
+        {% endfor %}
+    </ul>
+
+    <p>
+        This is a heuristic assessment, not a guarantee that
+        the website is safe or malicious.
+    </p>
+</div>
+{% endif %}
+
+{% endblock %}

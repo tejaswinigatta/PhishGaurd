@@ -1,0 +1,653 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}Dashboard | PhishGuard{% endblock %}
+
+{% block content %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+    .dashboard-content {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .pg-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .pg-topbar h1 {
+        font-size: 27px;
+        color: #f2f7ff;
+    }
+
+    .pg-topbar p {
+        color: #8da1bb;
+        margin-top: 7px;
+        font-size: 14px;
+    }
+
+    .pg-user {
+        color: #40cfff;
+        background: #10283e;
+        border: 1px solid #1b4664;
+        padding: 10px 16px;
+        border-radius: 25px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .pg-welcome {
+        background: linear-gradient(115deg, #102c48, #102039 65%, #132b45);
+        border: 1px solid #1d4564;
+        border-radius: 15px;
+        padding: 28px;
+        margin-bottom: 28px;
+    }
+
+    .pg-welcome h2 {
+        margin-bottom: 10px;
+        font-size: 23px;
+        color: #f2f7ff;
+    }
+
+    .pg-welcome p {
+        color: #a9bfd6;
+        line-height: 1.7;
+        font-size: 14px;
+    }
+
+    .pg-section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 30px 0 16px;
+        gap: 12px;
+    }
+
+    .pg-section-heading h2 {
+        font-size: 18px;
+        color: #eaf3ff;
+    }
+
+    .pg-section-heading span {
+        font-size: 12px;
+        color: #8196b0;
+    }
+
+    .pg-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .pg-stat-card {
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 12px;
+        padding: 21px;
+        min-width: 0;
+    }
+
+    .pg-stat-label {
+        color: #91a5bf;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
+
+    .pg-stat-value {
+        font-size: 29px;
+        font-weight: 700;
+        color: #f4f8ff;
+    }
+
+    .pg-stat-note {
+        color: #718ba8;
+        font-size: 11px;
+        margin-top: 8px;
+    }
+
+    .pg-stat-card.total {
+        border-top: 3px solid #38bdf8;
+    }
+
+    .pg-stat-card.safe {
+        border-top: 3px solid #20c997;
+    }
+
+    .pg-stat-card.suspicious {
+        border-top: 3px solid #f5bd4f;
+    }
+
+    .pg-stat-card.threats {
+        border-top: 3px solid #ff6b75;
+    }
+
+    .pg-analytics-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 18px;
+    }
+
+    .pg-chart-container {
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 12px;
+        padding: 22px;
+        min-width: 0;
+        height: 330px;
+    }
+
+    .pg-chart-container h3 {
+        font-size: 15px;
+        color: #eaf3ff;
+        margin-bottom: 20px;
+    }
+
+    .pg-chart-area {
+        height: 245px;
+        position: relative;
+    }
+
+    .pg-progress-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .pg-progress-card {
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 12px;
+        padding: 22px;
+    }
+
+    .pg-progress-card h3 {
+        margin-bottom: 15px;
+        font-size: 15px;
+        color: #eaf3ff;
+    }
+
+    .pg-progress-number {
+        font-size: 25px;
+        font-weight: 700;
+        color: #42cfff;
+    }
+
+    .pg-progress-track {
+        width: 100%;
+        height: 9px;
+        background: #26364b;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 14px;
+    }
+
+    .pg-progress-fill {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #168dcc, #40d4ff);
+        border-radius: 20px;
+        transition: width 0.5s ease;
+    }
+
+    .pg-progress-description {
+        color: #8da1bb;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+
+    .pg-table-wrapper {
+        overflow-x: auto;
+        background: #101d30;
+        border: 1px solid #1d3049;
+        border-radius: 12px;
+    }
+
+    .pg-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .pg-table th,
+    .pg-table td {
+        text-align: left;
+        padding: 15px;
+        border-bottom: 1px solid #203149;
+        font-size: 13px;
+    }
+
+    .pg-table th {
+        color: #91a5bf;
+        font-weight: 600;
+    }
+
+    .pg-table td {
+        color: #d7e4f3;
+    }
+
+    .pg-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .pg-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        background: #24354a;
+    }
+
+    .pg-status.safe,
+    .pg-status.low-risk,
+    .pg-status.benign {
+        color: #42d6a4;
+        background: #12382f;
+    }
+
+    .pg-status.suspicious {
+        color: #ffd16a;
+        background: #40351b;
+    }
+
+    .pg-status.high-risk,
+    .pg-status.dangerous,
+    .pg-status.malicious {
+        color: #ff8585;
+        background: #421f2b;
+    }
+
+    .pg-empty {
+        text-align: center;
+        color: #8298b2;
+        padding: 25px;
+        font-size: 13px;
+    }
+
+    .pg-footer {
+        text-align: center;
+        color: #60748e;
+        font-size: 12px;
+        padding: 30px 0 10px;
+    }
+
+    @media (max-width: 1100px) {
+        .pg-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 800px) {
+        .pg-analytics-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .pg-topbar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .pg-stats-grid,
+        .pg-progress-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pg-welcome {
+            padding: 21px;
+        }
+
+        .pg-section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="dashboard-content">
+
+    <!-- TOP BAR -->
+    <header class="pg-topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Your personal cybersecurity progress center.</p>
+        </div>
+
+        <div class="pg-user">
+            👤 {{ user_name }}
+        </div>
+    </header>
+
+    <!-- WELCOME -->
+    <section class="pg-welcome">
+        <h2>Welcome back, {{ user_name }}!</h2>
+        <p>
+            Track your cybersecurity progress, monitor your scanning
+            activity, improve your phishing awareness, and measure
+            your learning performance with PhishGuard.
+        </p>
+    </section>
+
+    <!-- SECURITY OVERVIEW -->
+    <div class="pg-section-heading">
+        <h2>Security Overview</h2>
+        <span>Your scanning statistics</span>
+    </div>
+
+    <section class="pg-stats-grid">
+
+        <div class="pg-stat-card total">
+            <div class="pg-stat-label">Total Scans</div>
+            <div class="pg-stat-value">{{ total_scans }}</div>
+            <div class="pg-stat-note">All completed scans</div>
+        </div>
+
+        <div class="pg-stat-card safe">
+            <div class="pg-stat-label">Safe Scans</div>
+            <div class="pg-stat-value">{{ safe_scans }}</div>
+            <div class="pg-stat-note">Classified as safe</div>
+        </div>
+
+        <div class="pg-stat-card suspicious">
+            <div class="pg-stat-label">Suspicious Scans</div>
+            <div class="pg-stat-value">{{ suspicious_scans }}</div>
+            <div class="pg-stat-note">Need further attention</div>
+        </div>
+
+        <div class="pg-stat-card threats">
+            <div class="pg-stat-label">Threats Detected</div>
+            <div class="pg-stat-value">{{ threats_detected }}</div>
+            <div class="pg-stat-note">High-risk findings</div>
+        </div>
+
+    </section>
+
+    <!-- SCAN ANALYTICS -->
+    <div class="pg-section-heading">
+        <h2>Scan Analytics</h2>
+        <span>Last 7 days and scan types</span>
+    </div>
+
+    <section class="pg-analytics-grid">
+
+        <div class="pg-chart-container">
+            <h3>Scanning Activity</h3>
+            <div class="pg-chart-area">
+                <canvas id="activityChart"></canvas>
+            </div>
+        </div>
+
+        <div class="pg-chart-container">
+            <h3>Scan Distribution</h3>
+            <div class="pg-chart-area">
+                <canvas id="scanTypeChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- LEARNING PROGRESS -->
+    <div class="pg-section-heading">
+        <h2>Learning Progress</h2>
+        <span>Your learning activity</span>
+    </div>
+
+    <section class="pg-progress-grid">
+
+        <div class="pg-progress-card">
+            <h3>📚 Lessons Completed</h3>
+
+            <div class="pg-progress-number">
+                {{ lessons_completed }} / {{ total_lessons }}
+            </div>
+
+            <div class="pg-progress-track">
+                <div class="pg-progress-fill"
+                     data-progress="{{ learning_progress }}">
+                </div>
+            </div>
+
+            <div class="pg-progress-description">
+                {{ learning_progress }}% learning progress
+            </div>
+        </div>
+
+        <div class="pg-progress-card">
+            <h3>📝 Quiz Performance</h3>
+
+            <div class="pg-progress-number">
+                {{ quiz_percentage }}%
+            </div>
+
+            <div class="pg-progress-track">
+                <div class="pg-progress-fill"
+                     data-progress="{{ quiz_percentage }}">
+                </div>
+            </div>
+
+            <div class="pg-progress-description">
+                Best score: {{ best_quiz_score }} / 5 |
+                Attempts: {{ quiz_attempts }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- RECENT SCAN ACTIVITY -->
+    <div class="pg-section-heading">
+        <h2>Recent Scan Activity</h2>
+        <span>Your latest scans</span>
+    </div>
+
+    <div class="pg-table-wrapper">
+        <table class="pg-table">
+
+            <thead>
+                <tr>
+                    <th>Scan Type</th>
+                    <th>Input</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for scan in recent_scans %}
+                <tr>
+                    <td>{{ scan["scan_type"] }}</td>
+
+                    <td>
+                        {{ (scan["input_text"] or "")[:65] }}
+                        {% if (scan["input_text"] or "")|length > 65 %}
+                            ...
+                        {% endif %}
+                    </td>
+
+                    <td>{{ scan["score"] }}</td>
+
+                    <td>
+                        {% set status_class = (scan["status"] or "unknown")|lower|replace(" ", "-")|replace("_", "-") %}
+
+                        <span class="pg-status {{ status_class }}">
+                            {{ scan["status"] or "Unknown" }}
+                        </span>
+                    </td>
+
+                    <td>{{ scan["created_at"] }}</td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="pg-empty">
+                        No scan activity yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <footer class="pg-footer">
+        © 2026 PhishGuard | Cybersecurity Awareness & Protection
+    </footer>
+
+</div>
+
+<!-- DASHBOARD DATA -->
+<div
+    id="dashboard-data"
+    data-chart-labels='{{ chart_labels | tojson | forceescape }}'
+    data-daily-scans='{{ daily_scans | tojson | forceescape }}'
+    data-email-scans="{{ email_scans }}"
+    data-url-scans="{{ url_scans }}"
+    hidden>
+</div>
+
+<!-- DASHBOARD JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dashboardData = document.getElementById("dashboard-data");
+
+    if (!dashboardData) {
+        return;
+    }
+
+    const chartLabels = JSON.parse(
+        dashboardData.dataset.chartLabels
+    );
+
+    const dailyScans = JSON.parse(
+        dashboardData.dataset.dailyScans
+    );
+
+    const emailScans = Number(
+        dashboardData.dataset.emailScans
+    ) || 0;
+
+    const urlScans = Number(
+        dashboardData.dataset.urlScans
+    ) || 0;
+
+    // LEARNING AND QUIZ PROGRESS BARS
+    document.querySelectorAll(".pg-progress-fill").forEach(bar => {
+        const value = Number(bar.dataset.progress) || 0;
+        const progress = Math.min(100, Math.max(0, value));
+        bar.style.width = progress + "%";
+    });
+
+    if (typeof Chart === "undefined") {
+        console.warn("Chart.js could not be loaded.");
+        return;
+    }
+
+    // SCANNING ACTIVITY CHART
+    const activityCanvas = document.getElementById("activityChart");
+
+    if (activityCanvas) {
+        new Chart(activityCanvas, {
+            type: "line",
+
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: "Scans",
+                    data: dailyScans,
+                    borderColor: "#35c8ff",
+                    backgroundColor: "rgba(53, 200, 255, 0.12)",
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#a9bfd6"
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#91a5bf"
+                        },
+                        grid: {
+                            color: "rgba(145,165,191,0.08)"
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#91a5bf",
+                            precision: 0
+                        },
+                        grid: {
+                            color: "rgba(145,165,191,0.08)"
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // SCAN DISTRIBUTION CHART
+    const typeCanvas = document.getElementById("scanTypeChart");
+
+    if (typeCanvas) {
+        new Chart(typeCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: ["Email Scans", "URL Scans"],
+
+                datasets: [{
+                    data: [emailScans, urlScans],
+                    backgroundColor: ["#35c8ff", "#8b7cff"],
+                    borderColor: "#101d30",
+                    borderWidth: 3,
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#a9bfd6",
+                            padding: 18
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

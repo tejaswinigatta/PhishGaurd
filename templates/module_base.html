@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PhishGuard{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            width: 100%;
+        }
+
+        body.pg-module-layout {
+            background: #080f1d;
+            color: #eaf1fb;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .pg-module-layout {
+            min-height: 100vh;
+        }
+
+        /* LEFT SIDEBAR */
+
+        .module-sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #0b1628;
+            border-right: 1px solid #1d3049;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sidebar-brand {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 5px 12px 30px;
+            white-space: nowrap;
+        }
+
+        .sidebar-brand span {
+            color: #35c8ff;
+        }
+
+        .sidebar-heading {
+            color: #647b98;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 9px;
+            color: #a8b9ce;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border-left: 3px solid transparent;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .sidebar-nav a:hover {
+            background: #142640;
+            color: #ffffff;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(35, 183, 218, 0.14);
+            color: #35c8ff;
+            border-left-color: #35c8ff;
+        }
+
+        .sidebar-icon {
+            width: 22px;
+            min-width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        /* SIDEBAR BOTTOM */
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid #1d3049;
+        }
+
+        .sidebar-bottom button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            color: #ff8585;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .sidebar-bottom button:hover {
+            background: #321d2a;
+        }
+
+        /* RIGHT CONTENT */
+
+        .module-main {
+            margin-left: 255px;
+            width: calc(100% - 255px);
+            min-height: 100vh;
+            padding: 38px 4%;
+            color: #eaf1fb;
+            overflow-x: hidden;
+        }
+
+        .module-main * {
+            box-sizing: border-box;
+        }
+
+        .module-main h1 {
+            color: #f2f7ff;
+        }
+
+        .module-main h2,
+        .module-main h3 {
+            color: #eaf3ff;
+        }
+
+        .module-main p {
+            color: #91a5bf;
+            line-height: 1.7;
+        }
+
+        /* MODULE CARDS */
+
+        .module-card,
+        .module-result {
+            width: 100%;
+            padding: 28px;
+            margin-top: 22px;
+            background: #101d30;
+            border: 1px solid #1d3049;
+            border-radius: 14px;
+        }
+
+        /* INPUTS */
+
+        .module-main input,
+        .module-main textarea,
+        .module-main select {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: #091426;
+            color: #ffffff;
+            border: 1px solid #2a405b;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .module-main input:focus,
+        .module-main textarea:focus,
+        .module-main select:focus {
+            border-color: #35c8ff;
+        }
+
+        .module-main textarea {
+            min-height: 220px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        /* BUTTONS */
+
+        .module-btn {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 13px 24px;
+            background: #23b7da;
+            color: #061421 !important;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .module-btn:hover {
+            background: #43cbea;
+        }
+
+        /* RESULTS */
+
+        .module-result li {
+            color: #bdcbd9;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            margin-bottom: 18px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #173047;
+            color: #dce9f5;
+        }
+
+        .flash-message.success {
+            background: rgba(34, 197, 94, 0.12);
+            color: #86efac;
+        }
+
+        .flash-message.danger,
+        .flash-message.error {
+            background: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+        }
+
+        .flash-message.warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: #fcd34d;
+        }
+
+        /* LESSON CARDS */
+
+        .lesson-card {
+            width: 100%;
+            margin-top: 18px;
+            padding: 22px;
+            background: #101d30;
+            border: 1px solid #1d3049;
+            border-radius: 12px;
+        }
+
+        /* TABLES */
+
+        .module-main table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* LOGOUT MODAL */
+
+        .logout-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 99999;
+        }
+
+        .logout-modal.show {
+            display: flex;
+        }
+
+        .logout-modal-content {
+            width: 100%;
+            max-width: 420px;
+            padding: 35px 30px;
+            text-align: center;
+            background: #101d30;
+            border: 1px solid #294866;
+            border-radius: 18px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.55);
+            animation: logoutPopup 0.25s ease;
+        }
+
+        @keyframes logoutPopup {
+            from {
+                opacity: 0;
+                transform: translateY(15px) scale(0.96);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .logout-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(239, 68, 68, 0.13);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #ff6464;
+            font-size: 30px;
+        }
+
+        .logout-modal-content h2 {
+            color: #ffffff;
+            font-size: 23px;
+            margin: 0 0 12px;
+        }
+
+        .logout-modal-content p {
+            color: #aabbd0;
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 0 28px;
+        }
+
+        .logout-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .logout-actions button {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .cancel-logout {
+            background: #24364c;
+            color: #ffffff;
+            border: 1px solid #405873;
+        }
+
+        .cancel-logout:hover {
+            background: #344b65;
+        }
+
+        .confirm-logout {
+            background: #dc4444;
+            color: #ffffff;
+            border: 1px solid #dc4444;
+        }
+
+        .confirm-logout:hover {
+            background: #b92f2f;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 800px) {
+            .module-main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .module-sidebar {
+                width: 75px;
+                padding: 20px 8px;
+            }
+
+            .sidebar-brand {
+                font-size: 11px;
+                padding: 8px 2px 25px;
+                text-align: center;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+
+            .sidebar-heading {
+                display: none;
+            }
+
+            .sidebar-nav {
+                gap: 9px;
+            }
+
+            .sidebar-nav a {
+                justify-content: center;
+                padding: 14px 5px;
+                font-size: 0;
+                gap: 0;
+            }
+
+            .sidebar-icon {
+                font-size: 20px;
+            }
+
+            .sidebar-bottom button {
+                justify-content: center;
+                font-size: 0;
+                padding: 14px 5px;
+            }
+
+            .module-main {
+                margin-left: 75px;
+                width: calc(100% - 75px);
+                padding: 22px 14px;
+            }
+
+            .module-card,
+            .module-result {
+                padding: 19px;
+            }
+
+            .logout-modal-content {
+                padding: 28px 20px;
+            }
+
+            .logout-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="pg-module-layout">
+
+    <!-- FIXED LEFT SIDEBAR -->
+
+    <aside class="module-sidebar">
+
+        <div class="sidebar-brand">
+            PHISH<span>GUARD</span>
+        </div>
+
+        <div class="sidebar-heading">
+            Main Menu
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <!-- DASHBOARD -->
+
+            <a href="{{ url_for('dashboard') }}"
+               class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+
+                <span class="sidebar-icon">▦</span>
+                <span>Dashboard</span>
+
+            </a>
+
+            <!-- URL ANALYZER -->
+
+            <a href="{{ url_for('url_analyzer') }}"
+               class="{% if request.endpoint in ['url_analyzer', 'scan'] %}active{% endif %}">
+
+                <span class="sidebar-icon">↗</span>
+                <span>URL Analyzer</span>
+
+            </a>
+
+            <!-- EMAIL ANALYZER -->
+
+            <a href="{{ url_for('email_analyzer') }}"
+               class="{% if request.endpoint == 'email_analyzer' %}active{% endif %}">
+
+                <span class="sidebar-icon">✉</span>
+                <span>Email Analyzer</span>
+
+            </a>
+
+            <!-- AI ANALYSIS -->
+
+            <a href="{{ url_for('ai_analysis') }}"
+               class="{% if request.endpoint == 'ai_analysis' %}active{% endif %}">
+
+                <span class="sidebar-icon">✧</span>
+                <span>AI Analysis</span>
+
+            </a>
+
+            <!-- LEARNING CENTER -->
+
+            <a href="{{ url_for('learning_center') }}"
+               class="{% if request.endpoint in ['learning_center', 'complete_lesson'] %}active{% endif %}">
+
+                <span class="sidebar-icon">▤</span>
+                <span>Learning Center</span>
+
+            </a>
+
+            <!-- GAMIFICATION -->
+
+            <a href="{{ url_for('gamification') }}"
+               class="{% if request.endpoint == 'gamification' %}active{% endif %}">
+
+                <span class="sidebar-icon">♛</span>
+                <span>Gamification</span>
+
+            </a>
+
+        </nav>
+
+        <!-- LOGOUT BUTTON -->
+
+        <div class="sidebar-bottom">
+
+            <button type="button" onclick="openLogoutModal()">
+
+                <span class="sidebar-icon">↪</span>
+                <span>Logout</span>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- RIGHT SIDE CONTENT -->
+
+    <main class="module-main">
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- INDIVIDUAL MODULE CONTENT -->
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <!-- LOGOUT CONFIRMATION MODAL -->
+
+    <div id="logoutModal"
+         class="logout-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="logoutTitle"
+         aria-hidden="true">
+
+        <div class="logout-modal-content">
+
+            <div class="logout-icon">
+                ↪
+            </div>
+
+            <h2 id="logoutTitle">Confirm Logout</h2>
+
+            <p>
+                Are you sure you want to logout from PhishGuard?
+                Your current session will be ended.
+            </p>
+
+            <div class="logout-actions">
+
+                <!-- CANCEL -->
+
+                <button type="button"
+                        class="cancel-logout"
+                        onclick="closeLogoutModal()">
+                    No, Cancel
+                </button>
+
+                <!-- CONFIRM: CSRF-PROTECTED POST -->
+
+                <form method="POST"
+                      action="{{ url_for('logout') }}"
+                      style="flex:  1; margin: 0;">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="confirm-logout"
+                            style="width: 100%;">
+                        Yes, Logout
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LOGOUT JAVASCRIPT -->
+
+    <script>
+        const logoutModal = document.getElementById("logoutModal");
+
+        function openLogoutModal() {
+            logoutModal.classList.add("show");
+            logoutModal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeLogoutModal() {
+            logoutModal.classList.remove("show");
+            logoutModal.setAttribute("aria-hidden", "true");
+        }
+
+        // Close popup when clicking outside
+
+        logoutModal.addEventListener("click", function(event) {
+            if (event.target === logoutModal) {
+                closeLogoutModal();
+            }
+        });
+
+        // Close popup using Escape key
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape" &&
+                logoutModal.classList.contains("show")) {
+                closeLogoutModal();
+            }
+        });
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

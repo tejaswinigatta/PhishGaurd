@@ -1,0 +1,54 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}Phishing Quiz | PhishGuard{% endblock %}
+
+{% block content %}
+
+<h1>Phishing Awareness Quiz</h1>
+<p>Answer all five questions to test your knowledge.</p>
+
+<form method="POST">
+
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token() }}">
+
+    {% for question in questions %}
+
+        {% set question_index = loop.index0 %}
+
+        <div class="module-card">
+
+            <h2>{{ loop.index }}. {{ question.question }}</h2>
+
+            {% for option in question.options %}
+
+                <label style="
+                    display:block;
+                    margin-top:15px;
+                    color:#cbd5e1;
+                    cursor:pointer;">
+
+                    <input
+                        type="radio"
+                        name="q{{ question_index }}"
+                        value="{{ loop.index0 }}"
+                        required>
+
+                    {{ option }}
+
+                </label>
+
+            {% endfor %}
+
+        </div>
+
+    {% endfor %}
+
+    <button class="module-btn" type="submit">
+        Submit Quiz
+    </button>
+
+</form>
+
+{% endblock %}

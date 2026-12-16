@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .pg-auth-body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at top right, #12375a, transparent 40%),
+                linear-gradient(135deg, #050b16, #0b1728, #101f33);
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #eaf1fb;
+        }
+
+        .pg-auth-body *,
+        .pg-auth-body *::before,
+        .pg-auth-body *::after {
+            box-sizing: border-box;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .auth-card {
+            width: 100%;
+            padding: 35px;
+            background: #101c30;
+            border: 1px solid #233a59;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 140, 255, 0.12);
+        }
+
+        .auth-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #45b7ff;
+            font-size: 21px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .shield-icon {
+            font-size: 27px;
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 28px;
+        }
+
+        .auth-card > p {
+            text-align: center;
+            color: #91a9c5;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #dce8f8;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #304563;
+            border-radius: 8px;
+            background: #0b1526;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #249cff;
+            box-shadow: 0 0 8px rgba(36, 156, 255, 0.2);
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            padding-right: 55px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px;
+            border: none;
+            background: transparent;
+            color: #8bbce8;
+            cursor: pointer;
+        }
+
+        .toggle-password:hover {
+            color: #31c7e8;
+        }
+
+        .toggle-password svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #087de0, #19a8ff);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-button:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 15px rgba(25, 168, 255, 0.3);
+        }
+
+        .register-note {
+            color: #91a9c5;
+            font-size: 13px;
+            text-align: center;
+            margin-top: 14px;
+            line-height: 1.6;
+        }
+
+        .auth-footer {
+            text-align: center;
+            margin-top: 24px;
+            color: #91a9c5;
+            font-size: 14px;
+        }
+
+        .auth-footer a {
+            color: #45b7ff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-message {
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .flash-message.success {
+            background: rgba(25, 180, 100, 0.15);
+            color: #65e6a0;
+            border: 1px solid #238653;
+        }
+
+        .flash-message.error,
+        .flash-message.danger {
+            background: rgba(255, 60, 60, 0.12);
+            color: #ff8585;
+            border: 1px solid #a83d3d;
+        }
+
+        .flash-message.warning {
+            background: rgba(255, 180, 0, 0.12);
+            color: #ffd166;
+            border: 1px solid #9a7420;
+        }
+
+        @media (max-width: 600px) {
+            .auth-card {
+                padding: 28px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="pg-auth-body">
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <!-- LOGO -->
+            <div class="auth-logo">
+                <div class="shield-icon">🛡</div>
+                <span>PHISHGUARD</span>
+            </div>
+
+            <!-- HEADING -->
+            <h1>Create Account</h1>
+
+            <p>
+                Join PhishGuard and improve your security awareness.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- REGISTRATION FORM -->
+            <form method="POST"
+                  action="{{ url_for('register') }}"
+                  id="registerForm">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- FULL NAME -->
+                <div class="form-group">
+
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        maxlength="100"
+                        autocomplete="name"
+                        value="{{ request.form.get('name', '') }}"
+                        required>
+
+                </div>
+
+                <!-- EMAIL -->
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        maxlength="254"
+                        autocomplete="email"
+                        value="{{ request.form.get('email', '') }}"
+                        required>
+
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="form-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('password', this)"
+                            aria-label="Show password">
+
+                            <svg viewBox="0 0 24 24">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="form-group">
+
+                    <label for="confirm_password">
+                        Confirm Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required>
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword('confirm_password', this)"
+                            aria-label="Show password">
+
+                            <svg viewBox="0 0 24 24">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- SUBMIT -->
+                <button type="submit" class="auth-button">
+                    Send Verification OTP
+                </button>
+
+                <p class="register-note">
+                    A 6-digit verification code will be sent to your email.
+                </p>
+
+            </form>
+
+            <!-- LOGIN LINK -->
+            <div class="auth-footer">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        // SHOW / HIDE PASSWORD
+        function togglePassword(inputId, button) {
+
+            const input = document.getElementById(inputId);
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                button.setAttribute("aria-label", "Hide password");
+
+                button.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 3l18 18"/>
+                        <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                        <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5
+                        c6.4 0 10 7 10 7a15 15 0 0 1-3.1 3.8"/>
+                        <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7
+                        c1.4 0 2.7-.3 3.8-.8"/>
+                    </svg>
+                `;
+
+            } else {
+
+                input.type = "password";
+
+                button.setAttribute("aria-label", "Show password");
+
+                button.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                `;
+            }
+        }
+
+        // PASSWORD MATCH VALIDATION
+        document.getElementById("registerForm")
+            .addEventListener("submit", function(event) {
+
+                const password =
+                    document.getElementById("password").value;
+
+                const confirmPassword =
+                    document.getElementById("confirm_password").value;
+
+                if (password !== confirmPassword) {
+
+                    event.preventDefault();
+
+                    alert("Passwords do not match!");
+
+                    document.getElementById("confirm_password").focus();
+                }
+            });
+
+    </script>
+
+</body>
+</html>

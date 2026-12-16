@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify Email | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .pg-auth-body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 25px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at top right, #12375a, transparent 40%),
+                linear-gradient(135deg, #050b16, #0b1728, #101f33);
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: #eaf1fb;
+        }
+
+        .pg-auth-body *,
+        .pg-auth-body *::before,
+        .pg-auth-body *::after {
+            box-sizing: border-box;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 460px;
+            margin: auto;
+        }
+
+        .auth-card {
+            width: 100%;
+            padding: 35px;
+            text-align: center;
+            background: #101c30;
+            border: 1px solid #233a59;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 140, 255, 0.12);
+        }
+
+        .auth-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            color: #45b7ff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .shield-icon {
+            font-size: 27px;
+        }
+
+        .otp-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .auth-card h1 {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .otp-description {
+            color: #91a9c5;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            color: #dce8f8;
+            font-size: 14px;
+            margin-bottom: 9px;
+            text-align: center;
+        }
+
+        .otp-input {
+            width: 100%;
+            padding: 14px !important;
+            background: #0b1526;
+            border: 1px solid #304563;
+            border-radius: 8px;
+            color: #ffffff;
+            outline: none;
+            text-align: center;
+            letter-spacing: 12px;
+            font-size: 25px;
+            font-weight: 700;
+            box-sizing: border-box;
+        }
+
+        .otp-input:focus {
+            border-color: #249cff;
+            box-shadow: 0 0 8px rgba(36, 156, 255, 0.2);
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #087de0, #19a8ff);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-button:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 15px rgba(25, 168, 255, 0.3);
+        }
+
+        .otp-note {
+            color: #91a9c5;
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 17px;
+        }
+
+        .resend-form {
+            margin-top: 18px;
+        }
+
+        .resend-button {
+            background: transparent;
+            border: none;
+            color: #31c7e8;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .resend-button:hover {
+            color: #8bbce8;
+        }
+
+        .auth-footer {
+            margin-top: 25px;
+            font-size: 14px;
+        }
+
+        .auth-footer a {
+            color: #45b7ff;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .flash-message {
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .flash-message.success {
+            background: rgba(25, 180, 100, 0.15);
+            color: #65e6a0;
+            border: 1px solid #238653;
+        }
+
+        .flash-message.error,
+        .flash-message.danger {
+            background: rgba(255, 60, 60, 0.12);
+            color: #ff8585;
+            border: 1px solid #a83d3d;
+        }
+
+        .flash-message.warning {
+            background: rgba(255, 180, 0, 0.12);
+            color: #ffd166;
+            border: 1px solid #9a7420;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 28px 20px;
+            }
+
+            .otp-input {
+                letter-spacing: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body class="pg-auth-body">
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <!-- PHISHGUARD LOGO -->
+            <div class="auth-logo">
+                <div class="shield-icon">🛡</div>
+                <span>PHISHGUARD</span>
+            </div>
+
+            <!-- OTP ICON -->
+            <div class="otp-icon">✉️</div>
+
+            <!-- HEADING -->
+            <h1>Verify Your Email</h1>
+
+            <p class="otp-description">
+                We've sent a 6-digit verification code to your email address.
+                Enter the code below to complete your PhishGuard registration.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- VERIFY OTP FORM -->
+            <form method="POST"
+                  action="{{ url_for('verify_registration') }}"
+                  id="verifyForm">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="form-group">
+
+                    <label for="otp">
+                        Enter Verification OTP
+                    </label>
+
+                    <input
+                        type="text"
+                        id="otp"
+                        name="otp"
+                        class="otp-input"
+                        placeholder="000000"
+                        maxlength="6"
+                        minlength="6"
+                        pattern="[0-9]{6}"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        required
+                        autofocus>
+
+                </div>
+
+                <button type="submit" class="auth-button">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <!-- OTP INFORMATION -->
+            <p class="otp-note">
+                Enter the verification code sent to your registered email.
+                If the code expires, request a new one.
+            </p>
+
+            <!-- RESEND OTP -->
+            <form method="POST"
+                  action="{{ url_for('resend_registration_otp') }}"
+                  class="resend-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="resend-button">
+                    Didn't receive the code? Resend OTP
+                </button>
+
+            </form>
+
+            <!-- LOGIN LINK -->
+            <div class="auth-footer">
+                <a href="{{ url_for('login') }}">
+                    Back to Login
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- OTP INPUT VALIDATION -->
+    <script>
+        const otpInput = document.getElementById("otp");
+
+        otpInput.addEventListener("input", function () {
+            this.value = this.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 6);
+        });
+
+        document.getElementById("verifyForm")
+            .addEventListener("submit", function(event) {
+
+                if (!/^[0-9]{6}$/.test(otpInput.value)) {
+                    event.preventDefault();
+                    alert("Please enter a valid 6-digit OTP.");
+                    otpInput.focus();
+                }
+
+            });
+    </script>
+
+</body>
+</html>

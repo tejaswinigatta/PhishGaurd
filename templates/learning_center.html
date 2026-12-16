@@ -1,0 +1,501 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}Learning Center | PhishGuard{% endblock %}
+
+{% block content %}
+
+{% set completed_ids_int = completed_ids | map('int') | list %}
+{% set unlocked_ids_int = unlocked_ids | map('int') | list %}
+{% set total_lessons = lessons | length %}
+{% set completed_count = completed_ids_int | length %}
+
+<style>
+.learning-container {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    color: #edf5ff;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* HEADER */
+
+.learning-header {
+    background: linear-gradient(120deg, #102b45, #123d56, #10253d);
+    border: 1px solid #24516a;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.learning-header h1 {
+    color: #f0f8ff;
+    font-size: 28px;
+    margin: 0 0 10px;
+}
+
+.learning-header p {
+    color: #a9c3d8;
+    margin: 0;
+    max-width: 650px;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+/* PROGRESS */
+
+.learning-progress {
+    background: #101e30;
+    border: 1px solid #263e55;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 28px;
+}
+
+.learning-progress-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.learning-progress h2 {
+    color: #e7f1fb;
+    font-size: 19px;
+    margin: 0;
+}
+
+.learning-progress-number {
+    color: #45c9e8;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.learning-progress-track {
+    width: 100%;
+    height: 12px;
+    background: #26394e;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.learning-progress-track progress {
+    display: block;
+    width: 100%;
+    height: 12px;
+    border: none;
+    appearance: none;
+    background: transparent;
+}
+
+.learning-progress-track progress::-webkit-progress-bar {
+    background: #26394e;
+    border-radius: 20px;
+}
+
+.learning-progress-track progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #1599c5, #48d6d0);
+    border-radius: 20px;
+}
+
+.learning-progress-track progress::-moz-progress-bar {
+    background: linear-gradient(90deg, #1599c5, #48d6d0);
+    border-radius: 20px;
+}
+
+.learning-progress-description {
+    color: #9eb2c8;
+    font-size: 13px;
+    margin: 12px 0 0;
+}
+
+/* SECTION HEADING */
+
+.learning-section-title {
+    color: #eaf3fc;
+    font-size: 21px;
+    margin: 30px 0 16px;
+}
+
+.learning-subtitle {
+    color: #9eb2c8;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: -7px 0 20px;
+}
+
+/* LESSON GRID */
+
+.learning-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.lesson-card {
+    background: linear-gradient(145deg, #14263a, #101c2d);
+    border: 1px solid #263e55;
+    border-radius: 16px;
+    padding: 22px;
+    min-width: 0;
+    transition: transform .2s ease, border-color .2s ease;
+}
+
+.lesson-card:hover {
+    transform: translateY(-3px);
+    border-color: #36b9dc;
+}
+
+.lesson-card.locked {
+    opacity: .65;
+    border-color: #344154;
+}
+
+/* LESSON TOP */
+
+.lesson-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.lesson-number {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    background: rgba(48,183,218,.13);
+    color: #4ac9e8;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* STATUS */
+
+.lesson-status {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    color: #f5c76c;
+    background: rgba(245,199,108,.10);
+}
+
+.lesson-status.completed {
+    color: #55dba5;
+    background: rgba(85,219,165,.10);
+}
+
+.lesson-status.locked-status {
+    color: #b5bdca;
+    background: rgba(160,170,185,.10);
+}
+
+/* LESSON CONTENT */
+
+.lesson-card h2 {
+    color: #edf5ff;
+    font-size: 18px;
+    line-height: 1.5;
+    margin: 0 0 10px;
+}
+
+.lesson-card > p {
+    color: #9eb2c8;
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 48px;
+    margin: 0;
+}
+
+.lesson-info {
+    margin: 18px 0;
+    padding-top: 14px;
+    border-top: 1px solid #293e53;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lesson-info span {
+    color: #a9bfd2;
+    font-size: 12px;
+}
+
+/* BUTTONS */
+
+.lesson-button {
+    display: inline-block;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 17px;
+    background: linear-gradient(90deg, #138eb9, #24b6d2);
+    color: white !important;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.lesson-button:hover {
+    opacity: .85;
+    transform: translateY(-2px);
+}
+
+.lesson-button.disabled {
+    background: #34465a;
+    color: #aab8c7 !important;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.lesson-completed-text {
+    color: #55dba5;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* EMPTY STATE */
+
+.learning-empty {
+    background: #101e30;
+    border: 1px dashed #34516c;
+    border-radius: 15px;
+    padding: 35px 20px;
+    text-align: center;
+    color: #9eb2c8;
+    grid-column: 1 / -1;
+}
+
+.learning-empty h3 {
+    color: #eaf3fc;
+    margin-bottom: 10px;
+}
+
+/* FOOTER */
+
+.learning-footer {
+    margin-top: 28px;
+    padding: 22px;
+    background: linear-gradient(110deg, #182c47, #183c50);
+    border: 1px solid #31536b;
+    border-radius: 16px;
+}
+
+.learning-footer h2 {
+    color: #f0f7ff;
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.learning-footer p {
+    color: #a9bfd2;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 750px) {
+    .learning-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .learning-header {
+        padding: 22px;
+    }
+
+    .learning-header h1 {
+        font-size: 23px;
+    }
+
+    .learning-progress-top {
+        align-items: flex-start;
+    }
+
+    .lesson-card {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="learning-container">
+
+    <!-- HEADER -->
+
+    <section class="learning-header">
+
+        <h1>🎓 Learning Center</h1>
+
+        <p>
+            Learn cybersecurity through 30 structured learning modules.
+            Each module includes detailed explanations, practical examples,
+            prevention techniques, and an individual five-question quiz.
+            Pass each quiz to unlock the next module.
+        </p>
+
+    </section>
+
+    <!-- OVERALL PROGRESS -->
+
+    <section class="learning-progress">
+
+        <div class="learning-progress-top">
+
+            <h2>Your Learning Progress</h2>
+
+            <span class="learning-progress-number">
+                {{ progress_value }}%
+            </span>
+
+        </div>
+
+        <div class="learning-progress-track">
+
+            <progress
+                value="{{ progress_value }}"
+                max="100"
+                aria-label="Overall learning progress">
+                {{ progress_value }}%
+            </progress>
+
+        </div>
+
+        <p class="learning-progress-description">
+            {{ completed_count }} of {{ total_lessons }} modules completed
+        </p>
+
+    </section>
+
+    <!-- MODULES -->
+
+    <h2 class="learning-section-title">
+        Your Learning Modules
+    </h2>
+
+    <p class="learning-subtitle">
+        Complete the lesson and pass its quiz with at least 4 out of 5
+        correct answers to unlock the next module.
+    </p>
+
+    <div class="learning-grid">
+
+        {% for lesson in lessons %}
+
+        {% set lesson_id = lesson.id | int %}
+        {% set is_completed = lesson_id in completed_ids_int %}
+        {% set is_unlocked = lesson_id in unlocked_ids_int %}
+
+        <article class="lesson-card {% if not is_unlocked %}locked{% endif %}">
+
+            <div class="lesson-top">
+
+                <div class="lesson-number">
+                    {{ "%02d" | format(loop.index) }}
+                </div>
+
+                {% if is_completed %}
+
+                    <span class="lesson-status completed">
+                        ✓ Completed
+                    </span>
+
+                {% elif is_unlocked %}
+
+                    <span class="lesson-status">
+                        Available
+                    </span>
+
+                {% else %}
+
+                    <span class="lesson-status locked-status">
+                        🔒 Locked
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+            <h2>{{ lesson.title }}</h2>
+
+            <p>{{ lesson.description }}</p>
+
+            <div class="lesson-info">
+                <span>📖 Detailed Lesson</span>
+                <span>📝 5 Questions</span>
+                <span>🎯 Pass Mark: 4/5</span>
+            </div>
+
+            {% if is_completed %}
+
+                <div class="lesson-completed-text">
+                    ✓ Lesson and quiz successfully completed
+                </div>
+
+                <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}"
+                   class="lesson-button">
+                    Review Lesson →
+                </a>
+
+            {% elif is_unlocked %}
+
+                <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}"
+                   class="lesson-button">
+                    Open Module →
+                </a>
+
+            {% else %}
+
+                <span class="lesson-button disabled">
+                    🔒 Complete Previous Module
+                </span>
+
+            {% endif %}
+
+        </article>
+
+        {% else %}
+
+        <div class="learning-empty">
+
+            <h3>No Lessons Available</h3>
+
+            <p>
+                Learning modules will appear here when they are added.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <!-- LEARNING FOOTER -->
+
+    <section class="learning-footer">
+
+        <h2>📚 Your Learning Journey</h2>
+
+        <p>
+            Every module builds on the previous one. Read the complete
+            lesson, understand the real-life examples, and attempt its
+            individual quiz. If you do not pass, you can retry that
+            module's quiz without losing your progress.
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

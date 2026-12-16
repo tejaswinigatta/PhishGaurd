@@ -1,0 +1,985 @@
+
+/* =========================================
+   PHISHGUARD - GLOBAL VARIABLES
+========================================= */
+
+:root {
+    --bg: #080f1d;
+    --panel: #101c2e;
+    --card: #0b1626;
+    --border: #24364d;
+    --text: #eaf1fb;
+    --muted: #9aabc0;
+    --cyan: #23b7da;
+    --cyan-light: #62d5f2;
+}
+
+/* =========================================
+   LOGIN AND REGISTRATION
+========================================= */
+
+.pg-auth-body,
+.pg-recovery-body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+
+    background:
+        radial-gradient(circle at 15% 20%, rgba(35,183,218,.14), transparent 35%),
+        radial-gradient(circle at 85% 80%, rgba(30,90,180,.13), transparent 35%),
+        #080f1d;
+}
+
+.pg-auth-body *,
+.pg-recovery-body * {
+    box-sizing: border-box;
+}
+
+/* AUTH CONTAINER */
+
+.auth-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-card {
+    width: 100%;
+    padding: 40px 36px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: rgba(16,28,46,.96);
+    box-shadow: 0 20px 60px rgba(0,0,0,.4);
+}
+
+.auth-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    color: var(--cyan-light);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.shield-icon {
+    font-size: 27px;
+}
+
+.auth-card h1 {
+    margin: 0 0 10px;
+    color: #fff;
+    font-size: 29px;
+    text-align: center;
+}
+
+.auth-card > p {
+    margin: 0 0 28px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 9px;
+    color: #dce8f7;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    background: var(--card);
+    color: #fff;
+    font-size: 14px;
+}
+
+.form-group input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(35,183,218,.12);
+}
+
+.form-group input::placeholder {
+    color: #71869e;
+}
+
+/* PASSWORD */
+
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    padding-right: 48px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #9aabc0;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+/* FORGOT PASSWORD */
+
+.forgot-password {
+    display: block;
+    margin-top: 12px;
+    color: var(--cyan-light);
+    text-align: right;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.forgot-password:hover {
+    text-decoration: underline;
+}
+
+/* BUTTON */
+
+.auth-button {
+    width: 100%;
+    height: 49px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(110deg, #159fc7, #35c8e8);
+    color: #061421;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.auth-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(35,183,218,.2);
+}
+
+/* FOOTER */
+
+.auth-footer {
+    margin-top: 25px;
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+}
+
+.auth-footer a {
+    color: var(--cyan-light);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* FLASH MESSAGES */
+
+.flash-message,
+.pg-alert {
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.flash-message.success,
+.pg-alert.success {
+    background: rgba(34,197,94,.12);
+    color: #86efac;
+}
+
+.flash-message.danger,
+.pg-alert.danger {
+    background: rgba(239,68,68,.12);
+    color: #fca5a5;
+}
+
+.flash-message.warning,
+.pg-alert.warning {
+    background: rgba(245,158,11,.12);
+    color: #fcd34d;
+}
+
+.flash-message.info,
+.pg-alert.info {
+    background: rgba(59,130,246,.12);
+    color: #93c5fd;
+}
+
+/* =========================================
+   PASSWORD RECOVERY
+========================================= */
+
+.pg-recovery-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 38px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 15px 45px rgba(0,0,0,.25);
+}
+
+.pg-recovery-card h1 {
+    margin-bottom: 12px;
+    color: var(--text);
+    font-size: 25px;
+}
+
+.pg-recovery-card > p {
+    margin-bottom: 25px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.pg-recovery-card label {
+    display: block;
+    margin-bottom: 9px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* RECOVERY INPUTS */
+
+.pg-recovery-card input {
+    width: 100%;
+    height: 48px;
+    margin-bottom: 20px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+}
+
+.pg-recovery-card input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(35,183,218,.10);
+}
+
+.pg-recovery-card input::placeholder {
+    color: #71869e;
+}
+
+/* RECOVERY PASSWORD FIELD */
+
+.pg-recovery-card .pg-password-field {
+    position: relative;
+    width: 100%;
+}
+
+.pg-recovery-card .pg-password-field input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin-bottom: 0;
+    padding: 0 55px 0 13px;
+    background: #091426;
+    border: 1px solid #344b68;
+    border-radius: 8px;
+    color: white;
+    font-size: 14px;
+}
+
+.pg-recovery-card .pg-password-field input:focus {
+    border-color: #28bfff;
+    box-shadow: 0 0 8px rgba(40,191,255,.2);
+}
+
+/* EYE ICON BUTTON */
+
+.pg-recovery-card .pg-password-field .pg-toggle-password {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 34px;
+    height: 34px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #35c8ff;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.pg-recovery-card .pg-password-field .pg-toggle-password:hover {
+    background: rgba(53,200,255,.10);
+    color: #62d5f2;
+    transform: translateY(-50%);
+}
+
+.pg-recovery-card .pg-password-field .pg-toggle-password svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+    stroke: currentColor;
+    pointer-events: none;
+}
+
+.pg-recovery-card .pg-password-field .pg-toggle-password:focus-visible {
+    outline: 2px solid #35c8ff;
+    outline-offset: 2px;
+}
+
+/* RECOVERY BUTTONS
+   Exclude eye icon buttons from these styles.
+========================================= */
+
+.pg-recovery-card button:not(.pg-toggle-password) {
+    width: 100%;
+    min-height: 48px;
+    border: none;
+    border-radius: 7px;
+    background: var(--cyan);
+    color: #061421;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.pg-recovery-card button:not(.pg-toggle-password):hover {
+    background: var(--cyan-light);
+}
+
+/* PASSWORD HINT */
+
+.pg-password-hint {
+    display: block;
+    color: #8296ae;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.5;
+}
+
+/* RECOVERY LINK */
+
+.pg-recovery-link {
+    display: block;
+    margin-top: 22px;
+    text-align: center;
+    color: var(--cyan-light);
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.pg-recovery-link:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   PHISHGUARD DASHBOARD
+========================================= */
+
+.pg-dashboard-body {
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    background: #080f1d;
+    color: #eaf1fb;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.pg-dashboard-body * {
+    box-sizing: border-box;
+}
+
+.pg-dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.pg-sidebar {
+    width: 245px;
+    min-height: 100vh;
+    background: #0c1729;
+    border-right: 1px solid #1b2b43;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.pg-brand {
+    padding: 5px 10px 30px;
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.pg-brand span {
+    color: #35c8ff;
+}
+
+.pg-nav-title {
+    color: #71849e;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin: 12px;
+    text-transform: uppercase;
+}
+
+.pg-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.pg-nav a {
+    display: block;
+    text-decoration: none;
+    color: #a9b8cc;
+    padding: 13px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.pg-nav a:hover,
+.pg-nav a.active {
+    color: #42cfff;
+    background: #142b43;
+}
+
+.pg-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.pg-logout {
+    display: block;
+    text-decoration: none;
+    color: #ff8585;
+    padding: 13px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.pg-logout:hover {
+    background: #321d2a;
+}
+
+/* MAIN CONTENT */
+
+.pg-main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+    overflow-x: hidden;
+}
+
+.pg-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.pg-topbar h1 {
+    margin: 0;
+    font-size: 27px;
+    color: #f2f7ff;
+}
+
+.pg-topbar p {
+    color: #8da1bb;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.pg-user {
+    color: #40cfff;
+    background: #10283e;
+    border: 1px solid #1b4664;
+    padding: 10px 16px;
+    border-radius: 25px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* WELCOME */
+
+.pg-welcome {
+    background: linear-gradient(115deg, #102c48, #102039 65%, #132b45);
+    border: 1px solid #1d4564;
+    border-radius: 15px;
+    padding: 28px;
+    margin-bottom: 28px;
+}
+
+.pg-welcome h2 {
+    margin: 0 0 10px;
+    font-size: 23px;
+}
+
+.pg-welcome p {
+    color: #a9bfd6;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+/* SECTION HEADINGS */
+
+.pg-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0 16px;
+    gap: 12px;
+}
+
+.pg-section-heading h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #eaf3ff;
+}
+
+.pg-section-heading span {
+    font-size: 12px;
+    color: #8196b0;
+}
+
+/* STATISTICS */
+
+.pg-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.pg-stat-card {
+    background: #101d30;
+    border: 1px solid #1d3049;
+    border-radius: 12px;
+    padding: 21px;
+    min-width: 0;
+}
+
+.pg-stat-label {
+    color: #91a5bf;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.pg-stat-value {
+    font-size: 29px;
+    font-weight: 700;
+    color: #f4f8ff;
+}
+
+.pg-stat-note {
+    color: #718ba8;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.pg-stat-card.total {
+    border-top: 3px solid #38bdf8;
+}
+
+.pg-stat-card.safe {
+    border-top: 3px solid #20c997;
+}
+
+.pg-stat-card.suspicious {
+    border-top: 3px solid #f5bd4f;
+}
+
+.pg-stat-card.threats {
+    border-top: 3px solid #ff6b75;
+}
+
+/* QUICK ACCESS */
+
+.pg-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.pg-quick-card {
+    display: block;
+    background: #101d30;
+    border: 1px solid #1d3049;
+    padding: 21px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: .2s;
+    min-width: 0;
+}
+
+.pg-quick-card:hover {
+    transform: translateY(-3px);
+    border-color: #35c8ff;
+    background: #14263d;
+}
+
+.pg-quick-icon {
+    font-size: 25px;
+    margin-bottom: 13px;
+}
+
+.pg-quick-card h3 {
+    color: #eaf3ff;
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+.pg-quick-card p {
+    color: #91a5bf;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* URL SCANNER */
+
+.pg-scanner {
+    background: #101d30;
+    border: 1px solid #1d3049;
+    border-radius: 12px;
+    padding: 23px;
+}
+
+.pg-scanner p {
+    color: #91a5bf;
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.pg-scanner form {
+    display: flex;
+    gap: 12px;
+}
+
+.pg-scanner input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    background: #091426;
+    border: 1px solid #2a405b;
+    border-radius: 8px;
+    outline: none;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.pg-scanner input:focus {
+    border-color: #35c8ff;
+}
+
+.pg-scanner button {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 8px;
+    background: #159bd0;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pg-scanner button:hover {
+    background: #087eae;
+}
+
+/* ANALYTICS */
+
+.pg-analytics-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+}
+
+.pg-chart-container {
+    background: #101d30;
+    border: 1px solid #1d3049;
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+    height: 330px;
+}
+
+.pg-chart-container h3 {
+    font-size: 15px;
+    margin: 0 0 20px;
+}
+
+.pg-chart-area {
+    height: 245px;
+    position: relative;
+}
+
+/* LEARNING PROGRESS */
+
+.pg-progress-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.pg-progress-card {
+    background: #101d30;
+    border: 1px solid #1d3049;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.pg-progress-card h3 {
+    margin: 0 0 15px;
+    font-size: 15px;
+}
+
+.pg-progress-number {
+    font-size: 25px;
+    font-weight: 700;
+    color: #42cfff;
+}
+
+.pg-progress-track {
+    width: 100%;
+    height: 9px;
+    background: #26364b;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 14px;
+}
+
+.pg-progress-fill {
+    width: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #168dcc, #40d4ff);
+    border-radius: 20px;
+    transition: width .5s ease;
+}
+
+.pg-progress-description {
+    color: #8da1bb;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+/* RECENT ACTIVITY */
+
+.pg-table-wrapper {
+    overflow-x: auto;
+    background: #101d30;
+    border: 1px solid #1d3049;
+    border-radius: 12px;
+}
+
+.pg-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+}
+
+.pg-table th,
+.pg-table td {
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid #203149;
+    font-size: 13px;
+}
+
+.pg-table th {
+    color: #91a5bf;
+    font-weight: 600;
+}
+
+.pg-table td {
+    color: #d7e4f3;
+}
+
+.pg-table tr:last-child td {
+    border-bottom: none;
+}
+
+.pg-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #24354a;
+}
+
+.pg-status.safe,
+.pg-status.low-risk,
+.pg-status.benign {
+    color: #42d6a4;
+    background: #12382f;
+}
+
+.pg-status.suspicious {
+    color: #ffd16a;
+    background: #40351b;
+}
+
+.pg-status.high-risk,
+.pg-status.dangerous,
+.pg-status.malicious {
+    color: #ff8585;
+    background: #421f2b;
+}
+
+.pg-empty {
+    text-align: center;
+    color: #8298b2;
+    padding: 25px;
+    font-size: 13px;
+}
+
+/* FOOTER */
+
+.pg-footer {
+    text-align: center;
+    color: #60748e;
+    font-size: 12px;
+    padding: 30px 0 10px;
+}
+
+/* =========================================
+   DASHBOARD RESPONSIVENESS
+========================================= */
+
+@media (max-width: 1100px) {
+    .pg-stats-grid,
+    .pg-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .pg-sidebar {
+        width: 190px;
+    }
+
+    .pg-main {
+        padding: 22px;
+    }
+
+    .pg-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .pg-dashboard-layout {
+        flex-direction: column;
+    }
+
+    .pg-sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .pg-brand {
+        padding-bottom: 15px;
+    }
+
+    .pg-nav {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pg-nav-title,
+    .pg-sidebar-bottom {
+        display: none;
+    }
+
+    .pg-main {
+        padding: 17px;
+    }
+
+    .pg-topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .pg-stats-grid,
+    .pg-quick-grid,
+    .pg-progress-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pg-scanner form {
+        flex-direction: column;
+    }
+
+    .pg-scanner button {
+        width: 100%;
+    }
+
+    .pg-welcome {
+        padding: 21px;
+    }
+}
+
+/* =========================================
+   AUTHENTICATION MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 32px 23px;
+    }
+
+    .auth-card h1 {
+        font-size: 25px;
+    }
+
+    .pg-recovery-card {
+        padding: 27px 22px;
+    }
+
+    .pg-recovery-card h1 {
+        font-size: 22px;
+    }
+}

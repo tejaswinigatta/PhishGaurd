@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Scan Results | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .pg-results-card {
+            width: 100%;
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 30px;
+            background: #101c30;
+            border: 1px solid #263b58;
+            border-radius: 14px;
+            color: #eaf1fb;
+            box-shadow: 0 0 25px rgba(0, 174, 255, 0.08);
+        }
+
+        .pg-results-card h2 {
+            color: #35c8ff;
+            margin-bottom: 25px;
+        }
+
+        .pg-result-group {
+            margin-bottom: 22px;
+        }
+
+        .pg-result-group label {
+            display: block;
+            color: #9fb2c9;
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .pg-result-group input {
+            width: 100%;
+            padding: 13px;
+            background: #091426;
+            color: #eaf1fb;
+            border: 1px solid #344b68;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .pg-risk-score {
+            font-size: 36px;
+            color: #35c8ff;
+            font-weight: 700;
+        }
+
+        .pg-result-message {
+            padding: 15px;
+            margin: 20px 0;
+            background: #091426;
+            border-left: 4px solid #20b9ed;
+            border-radius: 7px;
+            line-height: 1.6;
+            color: #cbd8e8;
+        }
+
+        .pg-result-status {
+            padding: 12px 15px;
+            background: rgba(32, 185, 237, 0.10);
+            border-radius: 8px;
+            border: 1px solid #245b78;
+        }
+
+        .pg-back-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 22px;
+            background: linear-gradient(90deg, #087fc1, #20c5ed);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .pg-back-btn:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .pg-results-card {
+                padding: 20px;
+            }
+
+            .pg-risk-score {
+                font-size: 30px;
+            }
+        }
+    </style>
+</head>
+
+<body class="pg-dashboard-body">
+
+    <div class="pg-dashboard-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="pg-sidebar">
+
+            <div class="pg-sidebar-brand">
+                <div class="pg-sidebar-logo">🛡️</div>
+                <span>PHISHGUARD</span>
+            </div>
+
+            <nav class="pg-sidebar-nav">
+                <a href="{{ url_for('dashboard') }}"
+                   class="pg-nav-link">
+                    Dashboard
+                </a>
+            </nav>
+
+            <div class="pg-sidebar-bottom">
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit" class="pg-logout-btn">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="pg-dashboard-main">
+
+            <header class="pg-dashboard-topbar">
+                <h2>URL Scan Results</h2>
+            </header>
+
+            <section class="pg-dashboard-welcome">
+                <h1>Analysis Report</h1>
+                <p>Review the results of your submitted URL.</p>
+            </section>
+
+            <!-- SCAN RESULT CARD -->
+            <section class="pg-results-card">
+
+                <h2>Scan Summary</h2>
+
+                <div class="pg-result-status">
+                    <strong>Scan Status:</strong>
+                    {{ status }}
+                </div>
+
+                <div class="pg-result-group" style="margin-top: 25px;">
+                    <label>Submitted URL</label>
+
+                    <input
+                        type="text"
+                        value="{{ url }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="pg-result-group">
+                    <label>Risk Score</label>
+
+                    <div class="pg-risk-score">
+                        {{ score }}/100
+                    </div>
+                </div>
+
+                <div class="pg-result-group">
+                    <label>Analysis Message</label>
+
+                    <div class="pg-result-message">
+                        {{ message }}
+                    </div>
+                </div>
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="pg-back-btn">
+                    ← Back to Dashboard
+                </a>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

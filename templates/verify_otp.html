@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Verify OTP | PhishGuard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background:
+                radial-gradient(circle at top right, #12375a, transparent 40%),
+                linear-gradient(135deg, #050b16, #0b1728, #101f33);
+            color: #eaf1fb;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .pg-recovery-container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .pg-recovery-card {
+            width: 100%;
+            padding: 35px;
+            background: #101c30;
+            border: 1px solid #263b58;
+            border-radius: 16px;
+            box-shadow: 0 0 30px rgba(0, 174, 255, 0.12);
+            text-align: center;
+        }
+
+        .auth-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            color: #45b7ff;
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .shield-icon {
+            font-size: 27px;
+        }
+
+        .otp-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .pg-recovery-card h1 {
+            font-size: 27px;
+            color: #35c8ff;
+            margin-bottom: 13px;
+        }
+
+        .pg-recovery-card > p {
+            color: #aabbd0;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .pg-recovery-card form {
+            text-align: left;
+        }
+
+        .pg-recovery-card label {
+            display: block;
+            margin-bottom: 9px;
+            color: #dce9f8;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .pg-recovery-card input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 20px;
+            border: 1px solid #344b68;
+            border-radius: 8px;
+            outline: none;
+            background: #091426;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 12px;
+            text-align: center;
+        }
+
+        .pg-recovery-card input:focus {
+            border-color: #28bfff;
+            box-shadow: 0 0 8px rgba(40, 191, 255, 0.2);
+        }
+
+        .pg-recovery-card button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #087fc1, #20c5ed);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .pg-recovery-card button:hover {
+            opacity: 0.88;
+            transform: translateY(-1px);
+        }
+
+        .pg-recovery-links {
+            margin-top: 23px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .pg-recovery-link {
+            color: #35c8ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .pg-recovery-link:hover {
+            text-decoration: underline;
+        }
+
+        .pg-alert {
+            padding: 11px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .pg-alert.success {
+            background: rgba(20, 180, 110, 0.12);
+            color: #65e6a8;
+            border: 1px solid #247d5a;
+        }
+
+        .pg-alert.error,
+        .pg-alert.danger {
+            background: rgba(255, 65, 65, 0.1);
+            color: #ff8b8b;
+            border: 1px solid #853d48;
+        }
+
+        .pg-alert.warning {
+            background: rgba(255, 180, 0, 0.12);
+            color: #ffd166;
+            border: 1px solid #9a7420;
+        }
+
+        @media (max-width: 480px) {
+            .pg-recovery-card {
+                padding: 28px 20px;
+            }
+
+            .pg-recovery-card input {
+                letter-spacing: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="pg-recovery-container">
+
+        <div class="pg-recovery-card">
+
+            <!-- LOGO -->
+            <div class="auth-logo">
+                <div class="shield-icon">🛡</div>
+                <span>PHISHGUARD</span>
+            </div>
+
+            <!-- OTP ICON -->
+            <div class="otp-icon">✉️</div>
+
+            <!-- HEADING -->
+            <h1>Verify Your Email</h1>
+
+            <p>
+                Enter the 6-digit OTP sent to your registered email
+                address to continue resetting your password.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="pg-alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- VERIFY OTP FORM -->
+            <form method="POST"
+                  action="{{ url_for('verify_otp') }}"
+                  id="verifyOtpForm">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label for="otp">
+                    Enter 6-Digit OTP
+                </label>
+
+                <input
+                    type="text"
+                    id="otp"
+                    name="otp"
+                    placeholder="000000"
+                    maxlength="6"
+                    minlength="6"
+                    pattern="[0-9]{6}"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    required
+                    autofocus>
+
+                <button type="submit">
+                    Verify OTP
+                </button>
+
+            </form>
+
+            <!-- NAVIGATION LINKS -->
+            <div class="pg-recovery-links">
+
+                <a href="{{ url_for('forgot_password') }}"
+                   class="pg-recovery-link">
+                    Request a New OTP
+                </a>
+
+                <a href="{{ url_for('login') }}"
+                   class="pg-recovery-link">
+                    ← Back to Login
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- OTP INPUT VALIDATION -->
+    <script>
+        const otpInput = document.getElementById("otp");
+
+        otpInput.addEventListener("input", function() {
+            this.value = this.value
+                .replace(/[^0-9]/g, "")
+                .slice(0, 6);
+        });
+
+        document.getElementById("verifyOtpForm")
+            .addEventListener("submit", function(event) {
+
+                if (!/^[0-9]{6}$/.test(otpInput.value)) {
+                    event.preventDefault();
+
+                    alert("Please enter a valid 6-digit OTP.");
+
+                    otpInput.focus();
+                }
+            });
+    </script>
+
+</body>
+</html>

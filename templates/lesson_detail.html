@@ -1,0 +1,194 @@
+
+{% extends "module_base.html" %}
+
+{% block title %}{{ lesson.title }} | PhishGuard{% endblock %}
+
+{% block content %}
+
+<style>
+    .lesson-page {
+        max-width: 1000px;
+        margin: auto;
+    }
+
+    .lesson-back {
+        display: inline-block;
+        color: #35c8ff;
+        text-decoration: none;
+        margin-bottom: 25px;
+    }
+
+    .lesson-header {
+        background: linear-gradient(135deg, #10243c, #102f49);
+        border: 1px solid #244766;
+        padding: 30px;
+        border-radius: 16px;
+        margin-bottom: 25px;
+    }
+
+    .lesson-category {
+        color: #35c8ff;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+    }
+
+    .lesson-header h1 {
+        font-size: 30px;
+        margin: 12px 0;
+        color: #ffffff;
+    }
+
+    .lesson-section {
+        background: #101d30;
+        border: 1px solid #203650;
+        border-radius: 13px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .lesson-section h2 {
+        color: #35c8ff;
+        font-size: 19px;
+        margin-top: 0;
+        margin-bottom: 15px;
+    }
+
+    .lesson-section p {
+        color: #c4d1e2;
+        line-height: 1.9;
+        font-size: 15px;
+        white-space: pre-line;
+    }
+
+    .lesson-example {
+        border-left: 4px solid #35c8ff;
+        background: #142640;
+    }
+
+    .lesson-cta {
+        text-align: center;
+        padding: 30px;
+        background: #101d30;
+        border: 1px solid #203650;
+        border-radius: 13px;
+    }
+
+    .lesson-cta p {
+        color: #a9b8cc;
+        line-height: 1.7;
+    }
+
+    .lesson-btn {
+        display: inline-block;
+        background: #159ed2;
+        color: white;
+        padding: 14px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        margin-top: 12px;
+        transition: 0.2s;
+    }
+
+    .lesson-btn:hover {
+        background: #087eae;
+        transform: translateY(-2px);
+    }
+
+    .lesson-completed {
+        color: #65e6b5;
+        margin-top: 15px;
+    }
+
+    @media(max-width: 600px) {
+        .lesson-header {
+            padding: 20px;
+        }
+
+        .lesson-header h1 {
+            font-size: 23px;
+        }
+
+        .lesson-section {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="lesson-page">
+
+    <a href="{{ url_for('learning_center') }}" class="lesson-back">
+        ← Back to Learning Center
+    </a>
+
+    <div class="lesson-header">
+
+        <div class="lesson-category">
+            MODULE {{ lesson.id }} · {{ lesson.category }}
+        </div>
+
+        <h1>{{ lesson.title }}</h1>
+
+        <p>
+            Learn the concepts, understand real-world situations,
+            and complete the quiz to progress to the next module.
+        </p>
+
+    </div>
+
+    <section class="lesson-section">
+        <h2>📖 Definition</h2>
+        <p>{{ lesson.definition }}</p>
+    </section>
+
+    <section class="lesson-section">
+        <h2>🔍 Detailed Explanation</h2>
+        <p>{{ lesson.explanation }}</p>
+    </section>
+
+    <section class="lesson-section lesson-example">
+        <h2>🌐 Real-Life Example</h2>
+        <p>{{ lesson.example }}</p>
+    </section>
+
+    <section class="lesson-section">
+        <h2>⚠️ Warning Signs</h2>
+        <p>{{ lesson.warning_signs }}</p>
+    </section>
+
+    <section class="lesson-section">
+        <h2>🛡️ Prevention Methods</h2>
+        <p>{{ lesson.prevention }}</p>
+    </section>
+
+    <section class="lesson-section">
+        <h2>💡 Key Takeaway</h2>
+        <p>{{ lesson.takeaway }}</p>
+    </section>
+
+    <div class="lesson-cta">
+
+        {% if completed %}
+            <h2 class="lesson-completed">
+                ✓ Module Completed
+            </h2>
+            <p>You have already passed this module. You can review its quiz again.</p>
+        {% else %}
+            <h2>Ready to Test Your Knowledge?</h2>
+            <p>
+                Complete the five-question quiz. You need at least
+                4 correct answers out of 5 to pass this module.
+            </p>
+        {% endif %}
+
+        <a href="{{ url_for('lesson_quiz', lesson_id=lesson.id) }}"
+           class="lesson-btn">
+            Finish Lesson & Take Quiz →
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
